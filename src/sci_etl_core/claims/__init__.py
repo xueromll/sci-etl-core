@@ -23,6 +23,12 @@ _EXPORTS: dict[str, str] = {
     "ClaimChangePage": "sci_etl_core.claims.store_base",
     "ClaimContext": "sci_etl_core.claims.models",
     "ClaimDraft": "sci_etl_core.claims.drafts",
+    "Comparison": "sci_etl_core.claims.evaluation",
+    "Scores": "sci_etl_core.claims.evaluation",
+    "evaluate": "sci_etl_core.claims.evaluation",
+    "score": "sci_etl_core.claims.evaluation",
+    "trace_fields": "sci_etl_core.claims.evaluation",
+    "verify_evidence": "sci_etl_core.claims.evaluation",
     "EvidenceSpan": "sci_etl_core.claims.models",
     "ExtractionStamp": "sci_etl_core.claims.models",
     "InMemoryClaimStore": "sci_etl_core.claims.store_memory",
@@ -44,6 +50,7 @@ __getattr__, __dir__ = lazy_exports(__name__, globals(), _EXPORTS)
 
 if TYPE_CHECKING:
     from sci_etl_core.claims.drafts import ClaimDraft, QuantityDraft, StatisticsDraft
+    from sci_etl_core.claims.evaluation import Comparison, Scores, evaluate, score, trace_fields, verify_evidence
     from sci_etl_core.claims.exporter_async import AsyncClaimStoreExporter
     from sci_etl_core.claims.extractor_async import AsyncLLMClaimExtractor
     from sci_etl_core.claims.locate import locate_quote, sentence_bounds

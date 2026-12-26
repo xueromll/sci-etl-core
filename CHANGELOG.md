@@ -6,6 +6,13 @@ All notable changes to sci-etl-core are recorded here. The format follows
 change behavior; each such change is listed under **Changed**.
 
 
+## [Unreleased]
+
+### Added
+
+- Trace selected fields back to measurement claims, check quotes against
+  recorded spans and score numeric extraction against reviewed claims.
+
 ## [0.7.0] - 2026-10-20
 
 This release adds targeted reprocessing with `forget`, cascading relevance

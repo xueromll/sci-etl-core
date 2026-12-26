@@ -104,3 +104,61 @@ version, so a later sci-etl-core opens files written by 0.6.0.
 A store fault in `AsyncClaimStoreExporter.write` fails the record, which is
 retried on the next run and counts one attempt, like any failing record. It is
 not a memory fault.
+
+## Trace selected fields and evaluate extraction
+
+Use the provisional `sci_etl_core.claims.evaluation` module with numeric
+measurement claims. Keep the pre-merge claims for each paper. When choosing
+a field, save its winning claim at the same time. For example, given two
+claims for the same galaxy, possibly from different papers,
+
+```python
+import json
+
+from sci_etl_core.claims.evaluation import evaluate, score, trace_fields, verify_evidence
+
+selected = {"radius": radius_claim, "mass": mass_claim}
+rows = trace_fields("galaxy-17", selected)
+values = {row["field"]: row["value"] for row in rows}
+provenance_json = json.dumps(rows, allow_nan=False)
+```
+
+Persist the JSON alongside the output. Each entry includes the merged ID,
+output field, value, unit, qualifier and full source claim. Recover the latter
+with `Claim.from_row(row["claim"])`. A bound such as `< 3` needs its qualifier
+in any downstream display. For normalized values, supply a CanonicalValue
+with the conversion path and pass `canonical=True`. Core does no conversion.
+
+Use the exact text given to the extractor, keyed by versioned record ID.
+A missing text raises KeyError. A failed check can indicate a fuzzy quote
+or changed text. Even an exact quote can refer to the wrong table row.
+
+```python
+predictions = list(predictions)
+to_review = [c for c in predictions if not verify_evidence(c, texts)]
+comparisons = evaluate(predictions, reviewed_claims)
+overall = score(comparisons)
+radius_metrics = score(
+    item for item in comparisons
+    if (item.reference or item.prediction).predicate == "radius"
+)
+```
+
+Evaluate before merging. Independently annotate every eligible measurement
+in a defined set of papers and fields. Restrict both inputs to that scope.
+Use the same subject labels and context keys (band, aperture, epoch) on
+both sides. Paper ID, subject, predicate and context must match exactly.
+Duplicate keys raise ValueError. Missing numeric values and nonfinite
+numbers require review before scoring. An omitted prediction counts as a miss.
+
+The default compares central values exactly, including unit, scale note
+and qualifier. Canonical mode compares normalized units, kind and dimension
+instead of raw units and scale. Neither mode scores uncertainty estimates.
+Choose tolerances before evaluation. Apply an absolute tolerance within one
+unit only. Relative tolerance uses the larger absolute magnitude.
+
+A wrong value counts once against precision and once against recall.
+An extra prediction only lowers precision and a missing prediction only
+lowers recall. Undefined ratios return None. Keep flagged predictions in
+the evaluation to avoid inflating precision. Report evidence checks separately.
+A merged CSV with only a list of papers cannot reconstruct these links.
