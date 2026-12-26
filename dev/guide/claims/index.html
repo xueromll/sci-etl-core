@@ -33,7 +33,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.7">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -41,10 +41,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.ec1eaa64.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -65,7 +65,7 @@
     
       <link rel="stylesheet" href="../../assets/_mkdocstrings.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -942,6 +942,17 @@
     <span class="md-ellipsis">
       
         Stores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#trace-selected-fields-and-evaluate-extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trace selected fields and evaluate extraction
       
     </span>
   </a>
@@ -2846,6 +2857,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#trace-selected-fields-and-evaluate-extraction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Trace selected fields and evaluate extraction
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -2988,6 +3010,53 @@ version, so a later sci-etl-core opens files written by 0.6.0.</p>
 <p>A store fault in <code>AsyncClaimStoreExporter.write</code> fails the record, which is
 retried on the next run and counts one attempt, like any failing record. It is
 not a memory fault.</p>
+<h2 id="trace-selected-fields-and-evaluate-extraction">Trace selected fields and evaluate extraction<a class="headerlink" href="#trace-selected-fields-and-evaluate-extraction" title="Permanent link">&para;</a></h2>
+<p>Use the provisional <code>sci_etl_core.claims.evaluation</code> module with numeric
+measurement claims. Keep the pre-merge claims for each paper. When choosing
+a field, save its winning claim at the same time. For example, given two
+claims for the same galaxy, possibly from different papers,</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="kn">from</span><span class="w"> </span><span class="nn">sci_etl_core.claims.evaluation</span><span class="w"> </span><span class="kn">import</span> <span class="n">evaluate</span><span class="p">,</span> <span class="n">score</span><span class="p">,</span> <span class="n">trace_fields</span><span class="p">,</span> <span class="n">verify_evidence</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">selected</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"radius"</span><span class="p">:</span> <span class="n">radius_claim</span><span class="p">,</span> <span class="s2">"mass"</span><span class="p">:</span> <span class="n">mass_claim</span><span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="n">rows</span> <span class="o">=</span> <span class="n">trace_fields</span><span class="p">(</span><span class="s2">"galaxy-17"</span><span class="p">,</span> <span class="n">selected</span><span class="p">)</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="n">values</span> <span class="o">=</span> <span class="p">{</span><span class="n">row</span><span class="p">[</span><span class="s2">"field"</span><span class="p">]:</span> <span class="n">row</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span><span class="p">}</span>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="n">provenance_json</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="n">allow_nan</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+</code></pre></div>
+<p>Persist the JSON alongside the output. Each entry includes the merged ID,
+output field, value, unit, qualifier and full source claim. Recover the latter
+with <code>Claim.from_row(row["claim"])</code>. A bound such as <code>&lt; 3</code> needs its qualifier
+in any downstream display. For normalized values, supply a CanonicalValue
+with the conversion path and pass <code>canonical=True</code>. Core does no conversion.</p>
+<p>Use the exact text given to the extractor, keyed by versioned record ID.
+A missing text raises KeyError. A failed check can indicate a fuzzy quote
+or changed text. Even an exact quote can refer to the wrong table row.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="n">predictions</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">predictions</span><span class="p">)</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="n">to_review</span> <span class="o">=</span> <span class="p">[</span><span class="n">c</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">predictions</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">verify_evidence</span><span class="p">(</span><span class="n">c</span><span class="p">,</span> <span class="n">texts</span><span class="p">)]</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="n">comparisons</span> <span class="o">=</span> <span class="n">evaluate</span><span class="p">(</span><span class="n">predictions</span><span class="p">,</span> <span class="n">reviewed_claims</span><span class="p">)</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="n">overall</span> <span class="o">=</span> <span class="n">score</span><span class="p">(</span><span class="n">comparisons</span><span class="p">)</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="n">radius_metrics</span> <span class="o">=</span> <span class="n">score</span><span class="p">(</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>    <span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">comparisons</span>
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>    <span class="k">if</span> <span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">reference</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">prediction</span><span class="p">)</span><span class="o">.</span><span class="n">predicate</span> <span class="o">==</span> <span class="s2">"radius"</span>
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="p">)</span>
+</code></pre></div>
+<p>Evaluate before merging. Independently annotate every eligible measurement
+in a defined set of papers and fields. Restrict both inputs to that scope.
+Use the same subject labels and context keys (band, aperture, epoch) on
+both sides. Paper ID, subject, predicate and context must match exactly.
+Duplicate keys raise ValueError. Missing numeric values and nonfinite
+numbers require review before scoring. An omitted prediction counts as a miss.</p>
+<p>The default compares central values exactly, including unit, scale note
+and qualifier. Canonical mode compares normalized units, kind and dimension
+instead of raw units and scale. Neither mode scores uncertainty estimates.
+Choose tolerances before evaluation. Apply an absolute tolerance within one
+unit only. Relative tolerance uses the larger absolute magnitude.</p>
+<p>A wrong value counts once against precision and once against recall.
+An extra prediction only lowers precision and a missing prediction only
+lowers recall. Undefined ratios return None. Keep flagged predictions in
+the evaluation to avoid inflating precision. Report evidence checks separately.
+A merged CSV with only a list of papers cannot reconstruct these links.</p>
 
 
 
@@ -3114,10 +3183,10 @@ not a memory fault.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.footer", "navigation.indexes", "navigation.sections", "navigation.tabs", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"default": "latest", "provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.d7400e89.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
